@@ -81,6 +81,18 @@
         const handleSignIn = () => {
           const errors = validateSignIn();
           if (Object.keys(errors).length > 0) { setSignInErrors(errors); return; }
+
+          // Check against saved users in localStorage
+          const users = JSON.parse(localStorage.getItem("users") || "[]");
+          const user = users.find(
+            u => u.username === signInData.username && u.password === signInData.password
+          );
+
+          if (!user) {
+            setSignInErrors({ general: "Invalid username or password. Please sign up first." });
+            return;
+          }
+
           setSignInErrors({});
           setSignInSuccess(true);
         };
@@ -88,6 +100,23 @@
         const handleSignUp = () => {
           const errors = validateSignUp();
           if (Object.keys(errors).length > 0) { setSignUpErrors(errors); return; }
+
+          // Check if username already exists
+          const users = JSON.parse(localStorage.getItem("users") || "[]");
+          const exists = users.find(u => u.username === signUpData.username);
+          if (exists) {
+            setSignUpErrors({ username: "Username already taken!" });
+            return;
+          }
+
+          // Save new user to localStorage
+          users.push({
+            username: signUpData.username,
+            email: signUpData.email,
+            password: signUpData.password
+          });
+          localStorage.setItem("users", JSON.stringify(users));
+
           setSignUpErrors({});
           setSignUpSuccess(true);
         };
@@ -97,9 +126,10 @@
             <form action="#" className="sign-in-form">
               <h2 className="title">Sign in</h2>
               {signInSuccess ? (
-                <p style={{color: "green", fontWeight: "600", margin: "1rem 0"}}>Welcome back! 👋</p>
+                <p style={{color: "green", fontWeight: "600", margin: "1rem 0"}}>Welcome back, {signInData.username}! 👋</p>
               ) : (
                 <>
+                  {signInErrors.general && <p style={{color:"red", fontSize:"0.8rem", marginBottom:"0.5rem"}}>{signInErrors.general}</p>}
                   <div className="input-field">
                     <i className="fas fa-user"></i>
                     <input type="text" placeholder="Username" value={signInData.username}
@@ -127,7 +157,7 @@
             <form action="#" className="sign-up-form">
               <h2 className="title">Sign up</h2>
               {signUpSuccess ? (
-                <p style={{color: "green", fontWeight: "600", margin: "1rem 0"}}>Account created! 🎉</p>
+                <p style={{color: "green", fontWeight: "600", margin: "1rem 0"}}>Account created! Welcome, {signUpData.username}! 🎉</p>
               ) : (
                 <>
                   <div className="input-field">
