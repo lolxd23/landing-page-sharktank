@@ -7,6 +7,9 @@
       src="https://kit.fontawesome.com/64d58efce2.js"
       crossorigin="anonymous"
     ></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <link rel="stylesheet" href="style.css" />
     <title>Sign in / Sign up Form</title>
   </head>
@@ -14,64 +17,7 @@
     <div class="container">
       <div class="forms-container">
         <div class="signin-signup">
-          <form action="#" class="sign-in-form">
-            <h2 class="title">Sign in</h2>
-            <div class="input-field">
-              <i class="fas fa-user"></i>
-              <input type="text" placeholder="Username" />
-            </div>
-            <div class="input-field">
-              <i class="fas fa-lock"></i>
-              <input type="password" placeholder="Password" />
-            </div>
-            <input type="submit" value="Login" class="btn solid" />
-            <p class="social-text">Or Sign in with social platforms</p>
-            <div class="social-media">
-              <a href="#" class="social-icon">
-                <i class="fab fa-facebook-f"></i>
-              </a>
-              <a href="#" class="social-icon">
-                <i class="fab fa-twitter"></i>
-              </a>
-              <a href="#" class="social-icon">
-                <i class="fab fa-google"></i>
-              </a>
-              <a href="#" class="social-icon">
-                <i class="fab fa-linkedin-in"></i>
-              </a>
-            </div>
-          </form>
-          <form action="#" class="sign-up-form">
-            <h2 class="title">Sign up</h2>
-            <div class="input-field">
-              <i class="fas fa-user"></i>
-              <input type="text" placeholder="Username" />
-            </div>
-            <div class="input-field">
-              <i class="fas fa-envelope"></i>
-              <input type="email" placeholder="Email" />
-            </div>
-            <div class="input-field">
-              <i class="fas fa-lock"></i>
-              <input type="password" placeholder="Password" />
-            </div>
-            <input type="submit" class="btn" value="Sign up" />
-            <p class="social-text">Or Sign up with social platforms</p>
-            <div class="social-media">
-              <a href="#" class="social-icon">
-                <i class="fab fa-facebook-f"></i>
-              </a>
-              <a href="#" class="social-icon">
-                <i class="fab fa-twitter"></i>
-              </a>
-              <a href="#" class="social-icon">
-                <i class="fab fa-google"></i>
-              </a>
-              <a href="#" class="social-icon">
-                <i class="fab fa-linkedin-in"></i>
-              </a>
-            </div>
-          </form>
+          <div id="forms-root"></div>
         </div>
       </div>
 
@@ -106,5 +52,118 @@
     </div>
 
     <script src="app.js"></script>
+    <script type="text/babel">
+      const { useState } = React;
+
+      function Forms() {
+        const [signInData, setSignInData] = useState({ username: "", password: "" });
+        const [signUpData, setSignUpData] = useState({ username: "", email: "", password: "" });
+        const [signInErrors, setSignInErrors] = useState({});
+        const [signUpErrors, setSignUpErrors] = useState({});
+        const [signInSuccess, setSignInSuccess] = useState(false);
+        const [signUpSuccess, setSignUpSuccess] = useState(false);
+
+        const validateSignIn = () => {
+          const errors = {};
+          if (!signInData.username) errors.username = "Username is required";
+          if (!signInData.password) errors.password = "Password is required";
+          return errors;
+        };
+
+        const validateSignUp = () => {
+          const errors = {};
+          if (!signUpData.username) errors.username = "Username is required";
+          if (!signUpData.email || !/\S+@\S+\.\S+/.test(signUpData.email)) errors.email = "Valid email is required";
+          if (!signUpData.password || signUpData.password.length < 6) errors.password = "Password must be at least 6 characters";
+          return errors;
+        };
+
+        const handleSignIn = () => {
+          const errors = validateSignIn();
+          if (Object.keys(errors).length > 0) { setSignInErrors(errors); return; }
+          setSignInErrors({});
+          setSignInSuccess(true);
+        };
+
+        const handleSignUp = () => {
+          const errors = validateSignUp();
+          if (Object.keys(errors).length > 0) { setSignUpErrors(errors); return; }
+          setSignUpErrors({});
+          setSignUpSuccess(true);
+        };
+
+        return (
+          <>
+            <form action="#" className="sign-in-form">
+              <h2 className="title">Sign in</h2>
+              {signInSuccess ? (
+                <p style={{color: "green", fontWeight: "600", margin: "1rem 0"}}>Welcome back! 👋</p>
+              ) : (
+                <>
+                  <div className="input-field">
+                    <i className="fas fa-user"></i>
+                    <input type="text" placeholder="Username" value={signInData.username}
+                      onChange={e => setSignInData({...signInData, username: e.target.value})} />
+                  </div>
+                  {signInErrors.username && <p style={{color:"red", fontSize:"0.8rem"}}>{signInErrors.username}</p>}
+                  <div className="input-field">
+                    <i className="fas fa-lock"></i>
+                    <input type="password" placeholder="Password" value={signInData.password}
+                      onChange={e => setSignInData({...signInData, password: e.target.value})} />
+                  </div>
+                  {signInErrors.password && <p style={{color:"red", fontSize:"0.8rem"}}>{signInErrors.password}</p>}
+                  <button type="button" className="btn solid" onClick={handleSignIn}>Login</button>
+                  <p className="social-text">Or Sign in with social platforms</p>
+                  <div className="social-media">
+                    <a href="#" className="social-icon"><i className="fab fa-facebook-f"></i></a>
+                    <a href="#" className="social-icon"><i className="fab fa-twitter"></i></a>
+                    <a href="#" className="social-icon"><i className="fab fa-google"></i></a>
+                    <a href="#" className="social-icon"><i className="fab fa-linkedin-in"></i></a>
+                  </div>
+                </>
+              )}
+            </form>
+
+            <form action="#" className="sign-up-form">
+              <h2 className="title">Sign up</h2>
+              {signUpSuccess ? (
+                <p style={{color: "green", fontWeight: "600", margin: "1rem 0"}}>Account created! 🎉</p>
+              ) : (
+                <>
+                  <div className="input-field">
+                    <i className="fas fa-user"></i>
+                    <input type="text" placeholder="Username" value={signUpData.username}
+                      onChange={e => setSignUpData({...signUpData, username: e.target.value})} />
+                  </div>
+                  {signUpErrors.username && <p style={{color:"red", fontSize:"0.8rem"}}>{signUpErrors.username}</p>}
+                  <div className="input-field">
+                    <i className="fas fa-envelope"></i>
+                    <input type="email" placeholder="Email" value={signUpData.email}
+                      onChange={e => setSignUpData({...signUpData, email: e.target.value})} />
+                  </div>
+                  {signUpErrors.email && <p style={{color:"red", fontSize:"0.8rem"}}>{signUpErrors.email}</p>}
+                  <div className="input-field">
+                    <i className="fas fa-lock"></i>
+                    <input type="password" placeholder="Password" value={signUpData.password}
+                      onChange={e => setSignUpData({...signUpData, password: e.target.value})} />
+                  </div>
+                  {signUpErrors.password && <p style={{color:"red", fontSize:"0.8rem"}}>{signUpErrors.password}</p>}
+                  <button type="button" className="btn" onClick={handleSignUp}>Sign up</button>
+                  <p className="social-text">Or Sign up with social platforms</p>
+                  <div className="social-media">
+                    <a href="#" className="social-icon"><i className="fab fa-facebook-f"></i></a>
+                    <a href="#" className="social-icon"><i className="fab fa-twitter"></i></a>
+                    <a href="#" className="social-icon"><i className="fab fa-google"></i></a>
+                    <a href="#" className="social-icon"><i className="fab fa-linkedin-in"></i></a>
+                  </div>
+                </>
+              )}
+            </form>
+          </>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("forms-root")).render(<Forms />);
+    </script>
   </body>
 </html>
