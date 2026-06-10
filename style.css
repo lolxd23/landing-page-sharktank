@@ -399,5 +399,6 @@ form.sign-in-form {
   }
 }
 #forms-root {
-    width: 100%;
-  }
+  width: 100%;
+  display: contents;
+}
